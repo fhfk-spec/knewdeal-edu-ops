@@ -10,7 +10,9 @@
 |---|---|
 | 해커톤 제출본 (11/23, 가상 데이터) | https://fhfk-spec.github.io/knewdeal-edu-ops/ |
 | 최신판 (12/1 피드백 반영, 가상 데이터) | (주소 넣기) |
-| 시연 영상 | (주소 넣기) |
+| 발표 장표 (12/4 최종, 16장) | https://fhfk-spec.github.io/knewdeal-edu-ops/deck/ |
+| 시연 영상 · 출결챗봇 아침 출결 흐름 | https://fhfk-spec.github.io/knewdeal-edu-ops/deck/demo-chatbot.webm |
+| 시연 영상 · 출결계산기 | https://fhfk-spec.github.io/knewdeal-edu-ops/deck/demo-calculator.webm |
 
 - 설치·로그인 없이 브라우저에서 바로 열립니다. 모든 데이터는 가명 예시 데이터입니다.
 

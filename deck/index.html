@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ko">
+<title>출결·학생 관리 발표 장표</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 15~20분 실무 발표 장표
+   IDEA 운영 업무 보고 장표: 결론 문장 제목, 그림 하나, 짧은 근거
+   PICTURE 장마다 하나: 시간표 띠, 여정 띠, 설계도, 28/28 큰 숫자
+   COLOUR 흰 바탕, 검정 글씨, 강조색 남청 #1f6ff0 하나
+   TYPE Noto Sans KR 900 제목 + 500 본문
+   LAYOUT 16:9 한 장씩, 아래에 넘김 버튼과 대본 접기 / 폰은 글이 흐르는 카드 */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--sub:#555555;--line:#cfcfcf;--acc:#1f6ff0;--accbg:#eef0ff;--stage:#f2f2f2}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--stage);color:var(--ink);margin:0}
+body{font:500 16px/1.45 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.app{max-width:1280px;margin:0 auto;padding-block:14px 24px;padding-left:max(2vw,12px,env(safe-area-inset-left,0px));padding-right:max(2vw,12px,env(safe-area-inset-right,0px))}
+.page{display:none}
+.page.on{display:block}
+.slide{container-type:inline-size;aspect-ratio:16/9;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden;position:relative}
+.in{position:absolute;inset:0;padding:4.2cqw 5cqw 3.6cqw;display:flex;flex-direction:column}
+.min{font-size:1.5cqw;color:var(--sub);font-weight:700;margin:0 0 .6cqw}
+h2{font-size:3.5cqw;font-weight:900;line-height:1.15;letter-spacing:-.02em;margin:0 0 2.4cqw}
+.body{font-size:2.35cqw;line-height:1.5;margin:0;padding:0;list-style:none}
+.body li{margin-bottom:.9cqw}
+.small{font-size:1.55cqw;color:var(--sub);margin:0}
+.acc{color:var(--acc)}
+.grow{flex:1;min-height:0}
+.foot{margin-top:auto;font-size:1.45cqw;color:var(--sub)}
+.tag{display:inline-block;font-size:1.3cqw;font-weight:700;padding:.1cqw .8cqw;border-radius:99px;border:1.5px solid var(--ink);margin-left:.6cqw;vertical-align:.25cqw;color:var(--ink)}
+/* cover */
+.cover h1{font-size:5.2cqw;font-weight:900;line-height:1.1;letter-spacing:-.02em;margin:auto 0 2cqw}
+.cover .one{font-size:2.8cqw;color:var(--acc);font-weight:700;margin:0 0 4cqw}
+.cover .who{font-size:2.2cqw;margin:0 0 .6cqw}
+.cover .course{font-size:1.7cqw;color:var(--sub);margin:0}
+.cover .rule{height:.5cqw;background:var(--acc);width:12cqw;margin-bottom:3cqw}
+/* persona */
+.two{display:grid;grid-template-columns:30cqw 1fr;gap:4cqw;align-items:start}
+.card{border:2px solid var(--ink);border-radius:1cqw;padding:2.2cqw}
+.card .nm{font-size:2.8cqw;font-weight:900;margin:0}
+.card .rl{font-size:1.7cqw;color:var(--sub);margin:.3cqw 0 1.6cqw}
+.card .big{font-size:6cqw;font-weight:900;line-height:1;color:var(--acc)}
+.card .bl{font-size:1.6cqw;margin:.4cqw 0 1.4cqw}
+.card ul{margin:0;padding-left:2cqw;font-size:1.55cqw;line-height:1.5}
+/* month band */
+.band{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.6cqw;margin-bottom:2.2cqw}
+.cell{border:1.5px solid var(--line);border-radius:.8cqw;padding:1cqw;font-size:1.35cqw;line-height:1.35;position:relative}
+.cell b{display:block;font-size:1.45cqw;margin-bottom:.3cqw}
+.cell .lv{display:block;margin-top:.5cqw;font-weight:700}
+.cell.hi{border-color:var(--ink);border-width:1.5px}
+.cell.star{background:var(--acc);border-color:var(--acc);color:#fff}
+.cell.star .lv{color:#fff}
+.zoom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2cqw;font-size:1.75cqw;line-height:1.45}
+.zoom b{display:block;font-size:2cqw;color:var(--acc);margin-bottom:.4cqw}
+/* journey */
+.jr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-bottom:2.6cqw}
+.st{padding:1.4cqw 1.2cqw 1.4cqw 2.2cqw;background:#f4f4f4;color:var(--ink);clip-path:polygon(0 0,calc(100% - 1.6cqw) 0,100% 50%,calc(100% - 1.6cqw) 100%,0 100%,1.6cqw 50%);font-size:1.5cqw;line-height:1.3;min-height:11cqw;display:flex;flex-direction:column;justify-content:center}
+.st:first-child{clip-path:polygon(0 0,calc(100% - 1.6cqw) 0,100% 50%,calc(100% - 1.6cqw) 100%,0 100%);padding-left:1.4cqw}
+.st b{font-size:1.65cqw;display:block;margin-bottom:.4cqw}
+.st .mk{font-weight:900;font-size:1.6cqw}
+.st.fix{background:var(--acc);color:#fff}
+.st.part{background:#e2e2e2}
+.ba{display:grid;grid-template-columns:auto 1fr;gap:.8cqw 2cqw;font-size:2cqw;line-height:1.45;margin:0}
+.ba dt{font-weight:900}
+.ba dd{margin:0}
+/* diagram */
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 3cqw minmax(0,1.15fr) 3cqw minmax(0,1fr)}
+.zone{display:flex;flex-direction:column;gap:1.2cqw}
+.zone h3{font-size:1.9cqw;font-weight:900;margin:0;padding-bottom:.4cqw;border-bottom:.3cqw solid var(--ink)}
+.zone h3 span{font-weight:500;color:var(--sub);font-size:1.3cqw;margin-left:.5cqw}
+.box{border:1.5px solid var(--line);border-radius:.8cqw;padding:1.1cqw 1.2cqw;flex:1;display:flex;flex-direction:column;justify-content:center;position:relative}
+.box b{font-size:1.7cqw;line-height:1.25;margin-bottom:.3cqw}
+.box small{font-size:1.2cqw;color:var(--sub);line-height:1.35}
+.box small.why{color:var(--ink);margin-top:.4cqw}
+.box.ai{background:var(--accbg);border-color:var(--acc)}
+.box.ai b{color:var(--acc)}
+.box.person{border:.35cqw solid var(--ink)}
+.box.mine{border-style:dashed;border-color:var(--ink)}
+.bt{position:absolute;top:-1cqw;right:1cqw;font-size:1.05cqw;font-weight:700;padding:0 .7cqw;border-radius:99px;background:var(--ink);color:#fff}
+.bt.ai{background:var(--acc)}
+.me{position:absolute;top:-1cqw;left:1cqw;font-size:1.05cqw;font-weight:700;padding:0 .7cqw;border-radius:99px;background:#fff;border:1.5px dashed var(--ink)}
+.ar{display:flex;align-items:center;justify-content:center;font-size:2.6cqw;font-weight:900;padding-top:3cqw}
+.dn{text-align:center;font-size:1.6cqw;color:var(--sub);margin:-.6cqw 0}
+/* demo */
+.play{margin:auto 0;text-align:center}
+.play .p{font-size:7cqw;font-weight:900;color:var(--acc);margin:0;letter-spacing:-.02em}
+.play .w{font-size:2.3cqw;margin:2cqw auto 0;max-width:70cqw}
+.play .vid{display:block;width:56cqw;max-height:31.5cqw;margin:0 auto;border-radius:1cqw;background:#000;box-shadow:0 .4cqw 1.6cqw rgba(0,0,0,.15)}
+@media print{.play .vid{display:none}}
+/* result */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:4cqw;align-items:center;margin:auto 0}
+.num{font-size:16cqw;font-weight:900;line-height:.9;color:var(--acc);letter-spacing:-.04em;white-space:nowrap}
+.num span{font-size:6cqw;color:var(--ink)}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:1.6cqw;line-height:1.4}
+th,td{text-align:left;padding:.9cqw 1.2cqw;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:1.35cqw;color:var(--sub);font-weight:700;border-bottom:2px solid var(--ink)}
+td b{font-weight:900}
+td.k{font-weight:700;white-space:nowrap}
+.mini{font-size:1.25cqw}
+.mini td,.mini th{padding:.45cqw .8cqw}
+.split{display:grid;grid-template-columns:1fr 1.25fr;gap:3.5cqw;align-items:start}
+.next{border-left:.6cqw solid var(--acc);padding-left:1.6cqw;font-size:2.1cqw;line-height:1.45;margin:0 0 2.4cqw}
+.sum{font-size:2.4cqw;font-weight:900;margin:0}
+/* nav + script */
+.bar{display:flex;align-items:center;gap:10px;margin:12px 0 8px;flex-wrap:wrap}
+.bar button{font:700 16px/1 inherit;font-family:inherit;padding:12px 18px;min-height:44px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.bar button:hover{background:#f0f0f0}
+.bar button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar button:disabled{opacity:.35;cursor:default}
+.bar .count{font-weight:700;font-variant-numeric:tabular-nums;margin-right:auto}
+.bar .hint{color:var(--sub);font-size:14px}
+details{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 16px}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+details ol{margin:8px 0 4px;padding-left:22px;font-size:16px;line-height:1.6}
+@media(max-width:700px){
+.slide{aspect-ratio:auto}
+.in{position:static;padding:20px 16px}
+.min{font-size:13px}
+h2{font-size:22px}
+.body,.next,.ba{font-size:16px}
+.small,.foot,.cover .course{font-size:13px}
+.cover h1{font-size:28px;margin-top:12px}
+.cover .one{font-size:18px}
+.cover .who{font-size:16px}
+.two,.split,.hero{grid-template-columns:minmax(0,1fr)}
+.card .nm{font-size:20px}.card .rl,.card .bl,.card ul{font-size:14px}.card .big{font-size:40px}
+.band{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cell,.cell b{font-size:13px}
+.zoom{grid-template-columns:minmax(0,1fr);font-size:14px}.zoom b{font-size:15px}
+.jr{grid-template-columns:minmax(0,1fr);gap:4px}
+.st,.st:first-child{clip-path:none;border-radius:6px;min-height:0;padding:10px 12px;font-size:13px}
+.st b,.st .mk{font-size:14px}
+.flow{grid-template-columns:minmax(0,1fr)}
+.zone h3{font-size:17px}.zone h3 span{font-size:13px}
+.box b{font-size:16px}.box small{font-size:13px}
+.bt,.me{font-size:12px;top:-9px}
+.ar{transform:rotate(90deg);padding:0;font-size:22px}
+.dn{font-size:16px}
+.play .p{font-size:40px}.play .w{font-size:16px}
+.num{font-size:80px}.num span{font-size:32px}
+table,.mini{font-size:13px}th{font-size:12px}
+th,td,.mini td,.mini th{padding:6px 4px}
+.sum{font-size:17px}
+.tag{font-size:12px}
+.scroll{overflow-x:auto}
+}
+@media print{
+@page{size:1280px 720px;margin:0}
+html,body{background:#fff}
+.app{padding:0;max-width:none}
+.bar,details{display:none!important}
+.page{display:block!important;break-after:page;page-break-after:always}
+.slide{width:1280px;height:720px;aspect-ratio:auto;border:0;border-radius:0}
+}
+/* 12/3 그림 중심으로 고침: 글자를 줄이고 그림을 더함 */
+.cv{position:absolute;right:5cqw;top:5cqw;display:flex;align-items:center;gap:1.6cqw}
+.cvs{display:grid;grid-template-columns:repeat(2,auto);gap:.6cqw}.cvs span{border:1.5px solid var(--ink);border-radius:.7cqw;padding:.35cqw 1cqw;font-size:1.45cqw;font-weight:700;background:#fff}
+.cvs span:nth-child(odd){transform:rotate(-3deg)}.cvs span:nth-child(even){transform:rotate(2deg)}
+.cva{font-size:3cqw;font-weight:900}.cvo{width:15cqw;height:9.5cqw;border:.4cqw solid var(--acc);border-radius:1cqw;display:grid;place-items:center;background:var(--accbg)}.cvo b{font-size:2.2cqw;color:var(--acc)}
+.vcol{display:flex;flex-direction:column;gap:2.2cqw}
+.relay{display:grid;grid-template-columns:auto auto auto 1fr;align-items:center;gap:1.6cqw}
+.rl1{border:.35cqw solid var(--ink);border-radius:1cqw;padding:1.4cqw 1.8cqw;font-size:2.4cqw;font-weight:900}
+.rla{font-size:3.2cqw;font-weight:900}
+.rl3{display:flex;flex-direction:column;gap:.7cqw}.rl3 span{background:var(--acc);color:#fff;border-radius:.8cqw;padding:.6cqw 1.6cqw;font-size:1.9cqw;font-weight:700;text-align:center}
+.rlk{font-size:2.6cqw;font-weight:900;line-height:1.25}.rlk b{font-size:4.6cqw}
+.chips{display:flex;flex-wrap:wrap;gap:.7cqw;align-items:center}.chips em{font-style:normal;font-size:1.45cqw;color:var(--sub);font-weight:700;margin-right:.6cqw}
+.chips span{border:1.5px solid var(--line);border-radius:99px;padding:.3cqw 1.2cqw;font-size:1.55cqw;font-weight:700}
+.chips.nx{margin-top:2.4cqw;flex-direction:column;align-items:flex-start}.chips.nx span{font-size:1.9cqw;border-color:var(--ink)}.chips.nx span.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips.lr{margin-top:1.4cqw}
+.key{font-size:2.5cqw;font-weight:700;margin:1.6cqw 0 .8cqw}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1cqw;margin-bottom:2cqw}
+.bc{text-align:center;font-size:1.3cqw;line-height:1.3;color:var(--sub)}.bc b{display:block;font-size:1.55cqw;color:var(--ink);margin-top:.6cqw}
+.bw{height:13cqw;display:flex;align-items:flex-end;justify-content:center;border-bottom:.25cqw solid var(--ink)}.bw i{display:block;width:60%;background:#d9d9d9;border-radius:.6cqw .6cqw 0 0}
+.bc.hi .bw i{background:var(--ink)}.bc.star .bw i{background:var(--acc)}.bc.star b{color:var(--acc)}
+.icons3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2cqw;font-size:1.7cqw}.icons3 b{display:block;font-size:2.1cqw;margin-bottom:.3cqw}
+.ba2{display:grid;grid-template-columns:1fr auto 1.5fr;gap:2cqw;align-items:center}
+.bx{border:1.5px solid var(--line);border-radius:1cqw;padding:1.2cqw;position:relative;text-align:center}.bx.on{border:.35cqw solid var(--acc)}
+.bx p{margin:.8cqw 0 0;font-size:1.8cqw;font-weight:700}.bx img{display:block;width:100%;border-radius:.6cqw}
+.bl2{position:absolute;top:-1.2cqw;left:1.2cqw;background:var(--ink);color:#fff;font-size:1.4cqw;font-weight:900;padding:.1cqw 1cqw;border-radius:99px}.bx.on .bl2{background:var(--acc)}
+.sheet{height:7.4cqw;border:1.5px solid #bdbdbd;background-image:linear-gradient(#bdbdbd 1.5px,transparent 1.5px),linear-gradient(90deg,#bdbdbd 1.5px,transparent 1.5px);background-size:100% 1.85cqw,16.6% 100%;display:grid;place-items:center}
+.sheet i{font-style:normal;background:#fff;border:1.5px dashed var(--ink);padding:.2cqw 1.2cqw;font-size:1.8cqw;font-weight:900;transform:rotate(-4deg)}
+.bar2{font-size:3.4cqw;font-weight:900}
+.dots{display:grid;grid-template-columns:repeat(14,2.3cqw);gap:.5cqw}.dots i{font-style:normal;width:2.3cqw;height:2.3cqw;border-radius:50%;background:var(--acc);color:#fff;font-size:1.3cqw;font-weight:900;display:grid;place-items:center}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.2cqw;align-items:stretch}
+.tile{border:2px solid var(--ink);border-radius:1.2cqw;padding:2.2cqw;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.tg{font-size:5.4cqw;font-weight:900;color:var(--acc);line-height:1.1;margin-bottom:1.2cqw}.tile b{font-size:2.3cqw;font-weight:900;line-height:1.25}.tile p{font-size:1.65cqw;color:var(--sub);margin:.8cqw 0 0;line-height:1.4}
+.forks{display:flex;flex-direction:column;justify-content:center;gap:1.8cqw}
+.fk{display:grid;grid-template-columns:12cqw 1fr auto 1.2fr;gap:1.4cqw;align-items:center;border-bottom:1px solid var(--line);padding-bottom:1.6cqw}
+.fk em{font-style:normal;font-size:1.6cqw;font-weight:700;color:var(--sub)}.fk s{font-size:2cqw;color:#8a8a8a;text-align:right}.fk i{font-style:normal;font-size:2.6cqw;font-weight:900}
+.fk b{font-size:2.5cqw;font-weight:900;color:var(--acc);grid-column:4}.fk span{grid-column:4;font-size:1.45cqw;color:var(--sub);margin-top:-1.2cqw}
+.vs{display:grid;grid-template-columns:1fr 11cqw 1fr;gap:.9cqw 1.4cqw;align-content:center;align-items:center}
+.vh{font-size:2.4cqw;font-weight:900;padding:.6cqw 1.4cqw;border-radius:.8cqw}.vh.me2{border:.35cqw solid var(--ink);text-align:right}.vh.ai2{background:var(--acc);color:#fff}
+.vm{font-size:2cqw;font-weight:700;text-align:right;padding:.7cqw 1.4cqw;border-bottom:1px solid var(--line)}.va{font-size:2cqw;padding:.7cqw 1.4cqw;background:var(--accbg);border-radius:.6cqw;color:var(--acc);font-weight:700}
+.vk{font-size:1.45cqw;font-weight:700;text-align:center;border:1.5px solid var(--ink);border-radius:99px;padding:.2cqw 0}
+.loop{display:block;width:100%;max-height:29cqw}
+.tiles+.foot{padding-top:1.2cqw}
+@media(max-width:700px){.cv{position:static;margin-bottom:12px;gap:8px}.cvs span,.chips span{font-size:13px;padding:2px 8px}.cvo{width:96px;height:60px}.cvo b{font-size:15px}.cva,.rla,.bar2{font-size:20px}
+.relay{grid-template-columns:auto auto auto;gap:8px}.rl1{font-size:16px;padding:8px 10px}.rl3 span{font-size:14px;padding:4px 10px}.rlk{grid-column:1/-1;font-size:17px}.rlk b{font-size:26px}
+.chips em{font-size:12px}.chips.nx span{font-size:15px}.key{font-size:16px}
+.bars{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.bc{font-size:12px}.bc b{font-size:13px}.bw{height:70px}
+.icons3,.tiles,.ba2{grid-template-columns:minmax(0,1fr)}.icons3{font-size:14px}.icons3 b{font-size:15px}
+.bx p{font-size:15px}.bl2{font-size:12px;top:-9px}.sheet{height:70px;background-size:100% 18px,16.6% 100%}.sheet i{font-size:14px}
+.dots{grid-template-columns:repeat(7,26px);gap:4px}.dots i{width:26px;height:26px;font-size:13px}
+.tile{padding:14px}.tg{font-size:36px}.tile b{font-size:17px}.tile p{font-size:14px}
+.fk{grid-template-columns:minmax(0,1fr);gap:2px}.fk em{font-size:12px}.fk s{font-size:14px;text-align:left}.fk i{display:none}.fk b,.fk span{grid-column:1}.fk b{font-size:17px}.fk span{font-size:13px;margin-top:0}
+.vs{grid-template-columns:1fr 64px 1fr;gap:6px}.vh{font-size:14px;padding:4px 6px}.vm,.va{font-size:13px;padding:4px 6px}.vk{font-size:11px}
+.loop{max-height:none}}
+
+/* ── 버전 2 디자인 2판 (12/3): 피치덱 느낌 — 밝은 파랑 바탕, 둥근 파랑 물결, 두 색 제목, 둥근 흰 카드. 표지·마지막 장은 남색 ── */
+:root{--bg:#f6faff;--ink:#0a2a6b;--sub:#5a6b93;--line:#d3e3ff;--acc:#1f6ff0;--accbg:#e6f0ff;--stage:#e3ecfa;--navy:#0a2a6b;--grad:linear-gradient(135deg,#1553d6 0%,#3d8dff 100%)}
+.slide{border:0;border-radius:14px;box-shadow:0 8px 28px rgba(21,83,214,.18);-webkit-print-color-adjust:exact;print-color-adjust:exact;
+background:radial-gradient(circle at 101% -6%,#d5e6ff 0,#d5e6ff 17%,rgba(213,230,255,0) 17.2%),radial-gradient(circle at 86% -16%,#e8f1ff 0,#e8f1ff 20%,rgba(232,241,255,0) 20.2%),radial-gradient(ellipse at 104% 110%,#1553d6 0,#1553d6 13%,rgba(21,83,214,0) 13.2%),radial-gradient(ellipse at 90% 116%,#6fa8ff 0,#6fa8ff 17%,rgba(111,168,255,0) 17.2%),radial-gradient(circle at -5% 108%,#dbe9ff 0,#dbe9ff 13%,rgba(219,233,255,0) 13.2%),linear-gradient(180deg,#fbfdff 0%,#eef5ff 100%)}
+.slide::after{content:attr(data-n) " / 16";position:absolute;right:3.2cqw;top:2.2cqw;font-size:1.2cqw;font-weight:700;color:var(--acc);background:#fff;border-radius:99px;padding:.15cqw 1cqw;box-shadow:0 .2cqw .8cqw rgba(21,83,214,.15)}
+.slide:not(.cover) .in{padding:3cqw 5cqw 3cqw}
+.slide:not(.cover) .min{display:inline-block;align-self:flex-start;font-size:1.2cqw;color:var(--acc);background:var(--accbg);border-radius:99px;padding:.2cqw 1.1cqw;margin:0 0 .8cqw}
+.slide:not(.cover) h2{color:var(--acc);font-size:3.3cqw;margin:0 0 2.2cqw}
+.slide:not(.cover) h2::first-line{color:var(--navy)}
+.slide:not(.cover) h2::after{content:"";display:block;width:7cqw;height:.45cqw;border-radius:99px;background:var(--grad);margin-top:1cqw}
+.small,.foot{color:var(--sub)}
+.card,.tile,.box,.bx,.icons3>div,.fk{background:#fff;border:1px solid var(--line);box-shadow:0 .6cqw 2cqw rgba(21,83,214,.12)}
+.card,.tile{border-radius:1.8cqw}
+.card .big{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{border-color:var(--acc);color:var(--acc)}
+.rl1{border:.3cqw solid var(--acc);background:#fff;border-radius:99px;padding:1.2cqw 2.2cqw}
+.rl3 span{background:var(--grad);border-radius:99px}
+.chips span{background:#fff;border-color:var(--line)}
+.chips.nx span{border-color:var(--acc);background:#fff}.chips.nx span.on{background:var(--grad);border-color:transparent}
+.bw{border-bottom-color:var(--navy)}.bw i{background:#cfe0ff;border-radius:1cqw 1cqw 0 0}.bc.hi .bw i{background:var(--navy)}.bc.star .bw i{background:var(--grad)}
+.icons3>div{border-radius:1.4cqw;padding:1.1cqw 1.4cqw}
+.st{background:#e3eeff;min-height:9cqw}.st.part{background:#cddcf7}.st.fix{background:var(--grad);color:#fff}
+.bx{border-radius:1.4cqw}.bx.on{border:.35cqw solid var(--acc)}.bl2{background:var(--navy)}.bx.on .bl2{background:var(--acc)}
+.zone h3{background:var(--grad);color:#fff;border:0;border-radius:99px;padding:.5cqw 1.6cqw}.zone h3 span{color:#dbe9ff}
+.box{border-radius:1.3cqw}.box.ai{background:var(--accbg);border-color:var(--acc)}.box.person{border:.3cqw solid var(--acc)}.box.mine{border:1.5px dashed var(--navy)}
+.bt{background:var(--navy)}.bt.ai{background:var(--acc)}.me{border-color:var(--navy)}
+.fk{border-radius:1.4cqw;padding:1.3cqw 1.8cqw}.forks{gap:1.3cqw}.fk i{color:var(--acc)}
+.vh{border-radius:99px}.vh.me2{border:.3cqw solid var(--acc);background:#fff}.vh.ai2{background:var(--grad)}
+.vm{background:#fff;border:1px solid var(--line);border-radius:99px}.va{border-radius:99px}.vk{border-color:var(--acc);color:var(--acc);background:#fff}
+.tile{justify-content:center}
+.tg{width:9cqw;height:9cqw;border-radius:50%;background:var(--grad);display:grid;place-items:center;margin:0 auto 1.4cqw;font-size:4cqw;color:#fff;box-shadow:0 .6cqw 1.6cqw rgba(21,83,214,.3)}
+.play .vid{width:47cqw;max-height:26.5cqw;border:.5cqw solid var(--navy);border-radius:1.4cqw;box-shadow:0 1cqw 3cqw rgba(21,83,214,.3)}
+.play .w{font-size:1.9cqw;margin-top:1.3cqw;max-width:80cqw}
+.next{border-left-color:var(--acc)}
+/* 남색 장: 표지와 마지막 장 */
+.slide.cover,.slide.dk{background:radial-gradient(ellipse at 104% 112%,#3d8dff 0,#3d8dff 15%,rgba(61,141,255,0) 15.2%),radial-gradient(ellipse at 84% 120%,#1553d6 0,#1553d6 24%,rgba(21,83,214,0) 24.2%),radial-gradient(circle at -6% -10%,#123f9e 0,#123f9e 18%,rgba(18,63,158,0) 18.2%),radial-gradient(circle at 78% 40%,rgba(61,141,255,.35) 0,rgba(61,141,255,0) 42%),linear-gradient(135deg,#051640 0%,#0a2a6b 60%,#0d3a94 100%)}
+.slide.cover::after,.slide.dk::after{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
+.slide.dk h2{color:#6fb4ff}.slide.dk h2::first-line{color:#fff}
+.slide.dk .min{background:rgba(255,255,255,.14);color:#fff}
+.cover .in{padding:4.2cqw 5cqw 4.4cqw}
+.cover .min{color:#9cc6ff;letter-spacing:.06em}
+.cover h1{color:#5aa8ff;font-size:5cqw;max-width:56cqw}
+.cover h1::first-line{color:#fff}
+.cover .rule{background:linear-gradient(90deg,#3d8dff,#9cc6ff);border-radius:99px;height:.6cqw}
+.cover .one{color:#dbe9ff;font-size:2.3cqw;max-width:52cqw}
+.cover .who{font-weight:900;color:#fff}
+.cover .course{color:#a9c2ee}
+.cvx{position:absolute;right:5cqw;top:50%;transform:translateY(-50%);width:30cqw;display:flex;flex-direction:column;align-items:center;gap:1.6cqw}
+.glass{width:26cqw;height:26cqw;border-radius:50%;background:radial-gradient(circle at 50% 42%,#ffffff 0,#e3efff 48%,#8fbcff 100%);border:.3cqw solid rgba(255,255,255,.7);box-shadow:0 0 6cqw rgba(111,180,255,.65),0 1.6cqw 0 -0.6cqw rgba(61,141,255,.55);display:grid;place-items:center}
+.bulb{width:21cqw;height:21cqw;display:block}
+.cvx .cvs{display:flex;flex-wrap:wrap;justify-content:center;gap:.5cqw}
+.cvx .cvs span{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);border-radius:99px;padding:.2cqw 1cqw;font-size:1.25cqw;font-weight:700;color:#fff;transform:none}
+.cvx .cvs b{background:#fff;color:#1553d6;border-radius:99px;padding:.2cqw 1.1cqw;font-size:1.25cqw}
+.bar button{border-color:var(--navy);color:var(--navy)}
+@media(max-width:700px){
+.slide::after{display:none}
+.slide:not(.cover) .in{padding:20px 16px}
+.slide:not(.cover) h2{font-size:22px;margin-bottom:16px}
+.slide:not(.cover) h2::after{width:56px;height:4px;margin-top:8px}
+.slide:not(.cover) .min{font-size:12px;padding:2px 10px}
+.cover .in{padding:20px 16px}.cover h1{font-size:28px;max-width:none}.cover .one{font-size:17px;max-width:none}
+.cvx{position:static;transform:none;width:auto;margin-bottom:12px;gap:8px}.glass{width:150px;height:150px}.bulb{width:120px;height:120px}
+.cvx .cvs span,.cvx .cvs b{font-size:12px;padding:2px 8px}
+.icons3>div,.fk{padding:10px 12px}.st{min-height:0}.rl1{padding:8px 14px}
+.tg{width:72px;height:72px;font-size:32px}.play .vid{width:100%;max-height:none}.play .w{font-size:15px}
+}
+@media print{.slide{box-shadow:none;border-radius:0}}
+
+/* 12/4 내용 바꿈: 새 목차용 칸 */
+.tiles.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile.l{text-align:left;justify-content:flex-start;padding:2cqw 2.4cqw}
+.tile.l .tg{margin:0 0 1cqw;width:6cqw;height:6cqw;font-size:2.8cqw}
+.tile.l b{font-size:2.4cqw}
+.tile ul{list-style:none;margin:1cqw 0 0;padding:0;font-size:1.8cqw;line-height:1.45;color:var(--ink)}
+.tile li{position:relative;padding-left:1.6cqw;margin-bottom:.7cqw}
+.tile li::before{content:"";position:absolute;left:0;top:.9cqw;width:.7cqw;height:.7cqw;border-radius:50%;background:var(--acc)}
+.cz s{text-decoration:none;color:var(--sub);font-size:1.8cqw}
+.vids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4cqw;align-items:center}
+.vids figure{margin:0}.vids .vid{display:block;width:100%;max-height:none;aspect-ratio:16/9;background:#000;border:.4cqw solid var(--navy);border-radius:1.2cqw;box-shadow:0 1cqw 3cqw rgba(21,83,214,.3)}
+.vids figcaption{font-size:1.7cqw;font-weight:700;margin-top:.9cqw;text-align:center}
+.bx .small{font-size:1.55cqw;font-weight:500;margin-top:.4cqw}
+.ba2{grid-template-columns:1fr auto 1fr}.ba2 .bx{padding:2.6cqw 1.6cqw}.ba2 .bx p:not(.small){font-size:2.4cqw}
+.sum{text-align:center;color:var(--acc);margin-top:1.6cqw}
+.chips.nx{margin-top:0}
+@media print{.vids .vid{display:none}}
+@media(max-width:700px){.tiles.t2,.vids,.ba2{grid-template-columns:minmax(0,1fr)}.tile.l{padding:14px}.tile.l .tg{width:52px;height:52px;font-size:24px}.tile.l b{font-size:17px}.tile ul{font-size:14px}.tile li{padding-left:14px}.tile li::before{top:7px;width:6px;height:6px}
+.cz s{font-size:14px}.vids figcaption{font-size:14px}.bx .small{font-size:13px}.ba2 .bx{padding:16px 12px}.ba2 .bx p:not(.small){font-size:16px}.sum{font-size:16px}}
+.jr.j4{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:1.6cqw}.jr.j4 .st{min-height:7cqw}.jr.j4+.tiles .tile.l{padding:1.4cqw 2cqw}.jr.j4+.tiles .tile.l b{font-size:1.95cqw}.jr.j4+.tiles ul{font-size:1.55cqw;margin-top:.6cqw}.jr.j4+.tiles li{margin-bottom:.4cqw}.jr.j4~.foot{font-size:1.25cqw;padding-top:.8cqw}.jr.j4 .st b{font-size:1.5cqw}.jr.j4 .st{font-size:1.4cqw}
+.tile li strong{color:var(--acc)}
+@media(max-width:700px){.jr.j4{grid-template-columns:minmax(0,1fr)}.jr.j4 .st,.jr.j4 .st b{font-size:13px}}
+/* 12/4 큰 화면: 장표가 창 높이에 꽉 차게 */
+@media(min-width:701px){.app{max-width:min(98vw,calc((100vh - 84px)*16/9));padding-block:8px 16px}.bar{margin:4px 0 8px}}
+/* 12/4 성과·내가 한 일·발전 방향 장 */
+.hero.h2s{margin:0 0 1.6cqw;gap:3cqw}.hero.h2s .num{font-size:11cqw;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}.hero.h2s .num span{font-size:4cqw;color:var(--navy);-webkit-text-fill-color:var(--navy)}
+.hero.h2s .key{font-size:2cqw;margin:1cqw 0 .4cqw}.hero.h2s .dots i{background:var(--acc)}
+.hero.h2s+.icons3{font-size:1.5cqw}.hero.h2s+.icons3 b{font-size:2.1cqw;color:var(--acc)}
+.tile.l .tg{font-weight:900}
+.vision{font-size:1.9cqw;font-weight:700;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:1.2cqw;padding:.9cqw 1.6cqw;margin:1.4cqw 0 0}
+.slide.dk .foot{color:#c9dcff}
+@media(max-width:700px){.hero.h2s .num{font-size:64px}.hero.h2s .num span{font-size:26px}.hero.h2s .key{font-size:15px}.hero.h2s+.icons3{font-size:13px}.hero.h2s+.icons3 b{font-size:16px}.vision{font-size:15px;padding:10px 12px}}
+</style>
+
+<div class="app">
+<div class="bar" id="bar">
+  <button id="prev" type="button" aria-label="이전 장">◀ 이전</button>
+  <button id="next" type="button" aria-label="다음 장">다음 ▶</button>
+  <span class="count" id="count">1 / 16</span>
+  <span class="hint">← → 키로 넘김 · 인쇄하면 한 장이 한 페이지</span>
+</div>
+
+<!-- 0 표지 -->
+<div class="page" data-i="0">
+<section class="slide cover" data-n="01"><div class="in">
+  <p class="min">표지 · 시간 계산 밖</p>
+  <div class="cvx" aria-hidden="true"><div class="glass"><svg class="bulb" viewBox="0 0 300 300" aria-hidden="true"><defs><radialGradient id="bg1" cx="50%" cy="42%" r="50%"><stop offset="0" stop-color="#fff7c2"/><stop offset=".45" stop-color="#ffe680" stop-opacity=".55"/><stop offset="1" stop-color="#8fb4ff" stop-opacity="0"/></radialGradient><linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe0ff"/></linearGradient></defs><circle cx="150" cy="128" r="128" fill="url(#bg1)"/><g stroke="#2f6bff" stroke-width="5" stroke-linecap="round" opacity=".55"><path d="M150 14v20M62 46l13 15M238 46l-13 15M28 128h20M252 128h20"/></g><path d="M150 52c-41 0-72 31-72 70 0 26 13 45 28 59 9 9 13 18 14 29h60c1-11 5-20 14-29 15-14 28-33 28-59 0-39-31-70-72-70z" fill="url(#bg2)" stroke="#1746d1" stroke-width="5"/><path d="M128 208l-8-52 15 12 15-14 15 14 15-12-8 52" fill="none" stroke="#f5a700" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="120" y="214" width="60" height="13" rx="6.5" fill="#1746d1"/><rect x="124" y="231" width="52" height="13" rx="6.5" fill="#2f6bff"/><rect x="134" y="248" width="32" height="12" rx="6" fill="#0a2a6b"/></svg></div><div class="cvs"><span>출결 시트</span><span>학생 DB</span><span>만족도</span><span>서류</span><span>슬랙</span><b>→ 한 화면</b></div></div>
+  <h1>교육과정 출결·학생 관리<br>통합 운영 화면</h1>
+  <div class="rule"></div>
+  <p class="one">여러 번 확인하던 출결·학생 관리를 한 화면에서 한 번에 끝냅니다</p>
+  <p class="who">최혜림</p>
+  <p class="course">K-뉴딜 아카데미 · CJ올리브네트웍스 AX Native Bootcamp 1기(대전)</p>
+</div></section>
+<details><summary>발표 대본</summary><ol>
+<li>어느 날 아침, 수강생 몇 명이 아직 안 왔습니다. 현장운영진은 엑셀 출석부 시트를 열어 이름을 찾고, 한 명씩 카톡을 보내고 전화를 겁니다. 오후엔 조퇴 연락을 강사에게, 매니저에게, 슬랙에 다시 전합니다. 바쁜 날엔 그중 하나가 빠지고, 그 빈칸은 단위기간 마감 날 시트를 다시 뒤질 때 터집니다.</li>
+<li>이 화면을 매일 쓸 사람은 운영매니저와 현장운영진입니다.</li>
+<li>오늘은 그분들이 언제 가장 힘든지, 무엇을 고쳤는지, 그리고 아직 못 한 것까지 솔직하게 말씀드리겠습니다.</li>
+</ol></details>
+</div>
+
+<!-- 불편함 수집 -->
+<div class="page" data-i="1">
+<section class="slide" data-n="02"><div class="in">
+  <p class="min">불편함 수집</p>
+  <h2>불편함은 두 자리에서 모았다:<br>수강생인 나, 그리고 현장운영진</h2>
+  <div class="tiles t2 grow">
+    <div class="tile l"><div class="tg">🎓</div><b>수강생 입장 (나)</b><ul><li>출결 계산을 확인하기 어렵다</li><li>내 수당·수료가 안전한지 바로 알 수 없다</li></ul></div>
+    <div class="tile l"><div class="tg">🧭</div><b>진로 방향: 교육운영</b><ul><li>그래서 운영진 입장을 직접 들었다</li><li>현장운영진 인터뷰 · 11/12, 12/1</li></ul></div>
+  </div>
+</div></section>
+<details><summary>발표 대본</summary><ol>
+<li>시작은 제 불편이었습니다. 수강생으로 수업을 들으면서, 제 출결이 지금 어떤 상태인지 계산해서 확인하기가 어려웠습니다.</li>
+<li>제 진로 방향이 교육운영이라, 같은 문제를 운영하는 쪽에서는 어떻게 겪는지 궁금했습니다. 그래서 현장운영진의 이야기를 직접 들었습니다.</li>
+</ol></details>
+</div>
+
+<!-- 페인포인트 -->
+<div class="page" data-i="2">
+<section class="slide" data-n="03"><div class="in">
+  <p class="min">페인포인트</p>
+  <h2>학생은 계산이 어렵고,<br>운영진은 확인·연락·전달을 손으로 한다</h2>
+  <div class="tiles t2 grow">
+    <div class="tile l"><div class="tg">🎓</div><b>수강생</b><ul><li>출결 계산이 복잡하다 → 계산기가 있었으면</li><li>수당과 수료를 안전하게 받고 싶다</li></ul></div>
+    <div class="tile l"><div class="tg">🧭</div><b>현장운영진</b><ul><li>핵심 업무는 출결 관리와 이탈 방지</li><li>와이파이 연동으로 엑셀 시트에 모이지만, 확인한 뒤 문자·전화는 손으로 돌린다</li><li>조퇴·외출은 여러 번 전달하다 누락된다</li><li>바람: 챗봇·AI 전화봇, 구글 시트처럼 한 번에 연동</li></ul></div>
+  </div>
+</div></section>
+<details><summary>발표 대본</summary><ol>
+<li>수강생의 불편은 단순합니다. 출결 계산이 복잡해서 계산기가 있었으면 좋겠고, 수당과 수료를 안전하게 받고 싶다는 것입니다.</li>
+<li>현장운영진의 핵심 업무는 출결 관리와 학생 이탈 방지입니다. 출결은 와이파이 연동으로 엑셀 시트에 모이지만, 그 내용을 확인한 뒤에는 손으로 문자를 보내고 전화를 돌려 확인합니다.</li>
+<li>조퇴나 외출이 생기면 같은 내용을 여러 번 전달해야 하고, 그 과정에서 누락이 생깁니다.</li>
+<li>그래서 챗봇이나 AI 전화봇이 있었으면 좋겠다, 구글 시트처럼 한 번에 연동되는 시스템이 필요하다는 말을 들었습니다.</li>
+</ol></details>
+</div>
+
+<!-- 원인 파악 & 해결책 궁리 -->
+<div class="page" data-i="3">
+<section class="slide" data-n="04"><div class="in">
+  <p class="min">원인 파악 · 해결책 궁리</p>
+  <h2>원인은 기록이 한 번에 이어지지 않는 것,<br>그래서 "한 번 입력, 모두에게"를 골랐다</h2>
+  <div class="forks cz grow">
+    <div class="fk"><em>수강생 · 계산</em><s>규칙이 복잡하고 내 기록이 한눈에 안 보임</s><i>→</i><b>날짜만 찍으면 계산</b><span>출결계산기</span></div>
+    <div class="fk"><em>운영진 · 확인과 연락</em><s>시트 확인과 문자·전화가 따로</s><i>→</i><b>자동 점검 + 한 번에 알림</b><span>출결챗봇</span></div>
+    <div class="fk"><em>운영진 · 전달</em><s>같은 말을 여러 번 전달하다 누락</s><i>→</i><b>한 번 고치면 모든 화면에</b><span>구글 시트처럼 연동</span></div>
+  </div>
+  <p class="foot">원인 정리는 인터뷰와 내 경험을 바탕으로 한 것 (가정)</p>
+</div></section>
+<details><summary>발표 대본</summary><ol>
+<li>세 가지 불편의 원인을 하나로 보면, 기록이 한 번에 이어지지 않는다는 것입니다. 이 정리는 인터뷰와 제 경험을 바탕으로 한 가정입니다.</li>
+<li>수강생은 규칙이 복잡하고 자기 기록이 한눈에 보이지 않습니다. 그래서 날짜만 찍으면 계산되게 하자고 생각했습니다.</li>
+<li>운영진은 시트를 확인하는 일과 연락하는 일이 따로 떨어져 있습니다. 그래서 자동으로 점검하고 한 번에 알리는 방법을 골랐습니다.</li>
+<li>전달이 여러 번이라 누락이 생기니, 한 번 고치면 모든 화면에 반영되게 하자고 정했습니다.</li>
+</ol></details>
+</div>
+
+<!-- 해결 서비스 -->
+<div class="page" data-i="4">
+<section class="slide" data-n="05"><div class="in">
+  <p class="min">해결 서비스</p>
+  <h2>그래서 두 가지를 만들었다:<br>출결계산기와 출결챗봇</h2>
+  <div class="tiles t2 grow">
+    <div class="tile l"><div class="tg">🧮</div><b>출결계산기</b><ul><li>날짜만 찍으면 수당·수료 위험을 바로 확인</li><li>수강생은 내 출결을, 운영진은 전체 현황을 본다</li></ul></div>
+    <div class="tile l"><div class="tg">💬</div><b>출결챗봇</b><ul><li>9시 자동 점검 → 안 온 학생에게 한 번에 알림</li><li>학생이 사유를 고르면 서류 안내가 자동으로</li><li>답이 없으면 AI 음성 전화 (시뮬레이션)</li></ul></div>
+  </div>
+  <p class="foot">카톡·전화의 실제 발송은 아직 연결 전</p>
+</div></section>
+<details><summary>발표 대본</summary><ol>
+<li>그래서 두 가지를 만들었습니다. 출결계산기와 출결챗봇입니다.</li>
+<li>출결계산기는 날짜만 찍으면 수당과 수료가 위험한지 바로 보여 줍니다. 수강생은 자기 출결을, 운영진은 전체 현황을 봅니다.</li>
+<li>출결챗봇은 9시에 자동으로 점검하고, 안 온 학생에게만 한 번에 알림을 보냅니다. 학생이 사유를 고르면 필요한 서류 안내가 자동으로 갑니다.</li>
+<li>카톡과 전화의 실제 발송은 아직 연결하지 않았고, 지금은 화면 속 시뮬레이션입니다.</li>
+</ol></details>
+</div>
+
+<!-- 5 시연 -->
+<div class="page" data-i="5">
+<section class="slide" data-n="06"><div class="in">
+  <p class="min">2분 40초 · 시연 영상</p>
+  <h2>아침 출결은 화면과 버튼이 하고,<br>사람은 확인만 한다</h2>
+  <div class="vids grow">
+    <figure><video class="vid" src="demo-chatbot.webm" controls preload="metadata" playsinline></video><figcaption>💬 출결챗봇 · 아침 출결 흐름 (2분 40초)</figcaption></figure>
+    <figure><video class="vid" src="demo-calculator.webm" controls preload="metadata" playsinline></video><figcaption>🧮 출결계산기 (2분 50초)</figcaption></figure>
+  </div>
+  <p class="foot">가명 예시 데이터 · 카톡·전화는 화면 속 시뮬레이션</p>
+</div></section>
+<details><summary>발표 대본</summary><ol>
+<li>지금부터 보실 영상은 가명 예시 데이터로 찍은 현장운영진의 아침 출결 흐름입니다. 카톡과 전화는 시뮬레이션입니다.</li>
+<li>홈에서 위험 학생을 먼저 보고, 9시 자동 점검을 돌리면 입실한 학생은 자동으로 확인되고, 안 온 학생에게만 카톡이 한 번에 나갑니다.</li>
+<li>학생은 자기 상황에 맞는 버튼을 누르고, 병결이면 서류 안내가 자동으로 갑니다. 학생이 보낸 서류 사진은 운영진 서류 화면에 바로 저장됩니다.</li>
+<li>카톡에 답이 없으면 AI 음성 전화가 대신 묻는 흐름도 화면에 만들어 두었습니다. 실제 전화 연결은 다음 단계입니다.</li>
+<li>영상 밖 이야기 하나 더 드리면, 방문 기록을 열어 보니 사람들이 규칙 문장을 계속 누르고 있었습니다. 18번 방문 중 3번, 눌러도 아무 반응이 없는 글자를요. 사람들은 결과보다 "왜 위험이냐"를 알고 싶었던 겁니다. 그래서 누르면 근거가 펼쳐지게 바꿨습니다.</li>
+</ol></details>
+</div>
+
+<!-- 현장 데이터 수집 -->
+<div class="page" data-i="6">
+<section class="slide" data-n="07"><div class="in">
+  <p class="min">현장 데이터 수집</p>
+  <h2>만든 뒤에는 현장에서<br>실제 반응을 모았다</h2>
+  <div class="tiles grow">
+    <div class="tile l"><div class="tg">🧭</div><b>현장운영진</b><ul><li>인터뷰 2번 · 11/12, 12/1</li><li>2차 피드백 17건</li></ul></div>
+    <div class="tile l"><div class="tg">🎓</div><b>수강생</b><ul><li>써 본 반응을 들음</li><li>방문 기록 18세션 · 11/27</li></ul></div>
+    <div class="tile l"><div class="tg">📋</div><b>실제 출석부</b><ul><li>계산기 판정과 한 명씩 대조</li><li>28명 중 28명 일치 · 12/1</li></ul></div>
+  </div>
+  <p class="foot">방문 기록은 누가 들어왔는지 구분되지 않음 · 수강생 반응은 횟수 기록 없음</p>
+</div></section>
+<details><summary>발표 대본</summary><ol>
+<li>만든 뒤에는 현장에서 반응을 모았습니다.</li>
+<li>현장운영진은 11월 12일과 12월 1일 두 번 인터뷰했고, 2차 때 피드백 17건을 받았습니다.</li>
+<li>수강생에게는 써 본 반응을 들었고, 방문 기록 18세션을 봤습니다. 다만 방문 기록은 누가 들어왔는지 구분되지 않습니다.</li>
+<li>계산기가 맞는지는 실제 출석부와 한 명씩 대조했고, 28명 모두 일치했습니다.</li>
+</ol></details>
+</div>
+
+<!-- 성과 -->
+<div class="page" data-i="7">
+<section class="slide" data-n="08"><div class="in">
+  <p class="min">성과</p>
+  <h2>계산기 판정은 실제 출석부와<br>한 명도 어긋나지 않았다</h2>
+  <div class="hero h2s">
+    <div class="num">28<span>/28명</span></div>
+    <div>
+      <div class="dots" aria-label="28명 모두 일치"><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i></div>
+      <p class="key">수기 출석부와 <b class="acc">한 명씩</b> 대조 · 12/1</p>
+      <p class="small">대조하며 1명 첫 출석일, 5명 공가 수를 바로잡은 뒤 결과</p>
+    </div>
+  </div>
+  <div class="icons3">
+    <div><b>17건 중 9건</b>2차 피드백 중 이미 만들어 둔 기능 · 12/1</div>
+    <div><b>18세션 중 3세션</b>반응 없는 글자를 누름 → '자세히'로 고침 · 11/27</div>
+    <div><b>6단계 중 2단계</b>다 고친 단계: 입실 확인, 계산·수당 판정</div>
+  </div>
+</div></section>
+<details><summary>발표 대본</summary><ol>
+<li>먼저 성과부터 말씀드리겠습니다. 계산기 판정을 실제 수기 출석부와 한 명씩 대조했고, 28명 모두 일치했습니다.</li>
+<li>처음엔 계산기가 틀릴 리 없다고 믿었습니다. 맞춰 보니 틀린 건 제가 넣은 기록이었습니다. 첫 출석일 1명, 공가 5명을 바로잡고 나서야 28명이 모두 맞았습니다.</li>
+<li>2차 피드백 17건 중 9건은 이미 만들어 둔 기능이었습니다. 현장이 원하는 것의 절반은 먼저 만들어 둔 셈입니다.</li>
+<li>방문 기록 18세션 중 3세션에서 사람들이 반응 없는 규칙 문장을 누르고 있었습니다. 그래서 누르면 근거가 펼쳐지는 "자세히"를 붙였습니다.</li>
+</ol></details>
+</div>
+
+<!-- 성과 2 · 고친 것 -->
+<div class="page" data-i="8">
+<section class="slide" data-n="09"><div class="in">
+  <p class="min">성과 · 무엇을 고쳤나</p>
+  <h2>그래서 판정과 입실 확인부터 고쳤고,<br>전달 단계는 아직 일부다</h2>
+  <div class="jr">
+    <div class="st fix"><b>1 입실 확인</b><span class="mk">O 고침</span></div>
+    <div class="st part"><b>2 사유 받고 전달</b><span class="mk">일부</span></div>
+    <div class="st part"><b>3 증빙 서류</b><span class="mk">일부</span></div>
+    <div class="st fix"><b>4 계산·수당 판정</b><span class="mk">O 고침</span></div>
+    <div class="st part"><b>5 공지·안내</b><span class="mk">일부</span></div>
+    <div class="st part"><b>6 출석부·보고</b><span class="mk">일부</span></div>
+  </div>
+  <div class="ba2">
+    <div class="bx"><span class="bl2">전</span><div class="sheet" aria-hidden="true"><i>▦ 엑셀 시트</i></div><p>시트를 찾아보고 한 명씩 연락</p></div>
+    <div class="bar2" aria-hidden="true">→</div>
+    <div class="bx on"><span class="bl2">후</span><img src="assets/risk.jpg" alt="날짜를 찍자 위험권 판정이 뜬 계산기 화면"><p>하루·전체 현황이 한눈에 · 버튼 한 번으로 카톡·전화</p></div>
+  </div>
+</div></section>
+<details><summary>발표 대본</summary><ol>
+<li>현장운영진의 목표는 출결을 정확히 기록하고 단위기간마다 수당을 바르게 판정하는 것입니다. 그 과정을 6단계로 나눴습니다.</li>
+<li>파란색이 제가 다 고친 단계입니다. 입실 확인과 계산·수당 판정입니다.</li>
+<li>이 화면의 핵심은 계산보다 이것입니다. 엑셀 출석부 시트를 불편하게 찾아보는 대신, 오늘 하루 현황과 전체 현황을 그림처럼 한눈에 보고, 버튼 한 번으로 카톡·문자를 보내고 전화를 거는 것. 그래서 사람이 할 일을 줄이는 것입니다.</li>
+<li>회색 단계는 숨기지 않고 그대로 보여 드립니다. 특히 6단계의 처분과 보고는 사람이 판단할 일이라 일부러 자동으로 만들지 않았습니다.</li>
+<li>2단계는 다음에 고칠 곳이라 마지막에 다시 말씀드리겠습니다.</li>
+<li>회색 단계가 일부인 이유입니다. 2단계는 조퇴·외출·공가 선택이 반영되는지 확인 중이고, 3단계는 규정 원문이 없고, 5단계는 안 읽은 명단 동작을 확인 중이며, 6단계의 처분과 보고는 사람이 판단합니다.</li>
+</ol></details>
+</div>
+
+<!-- 결과 -->
+<div class="page" data-i="9">
+<section class="slide" data-n="10"><div class="in">
+  <p class="min">남은 물음</p>
+  <h2>편하겠다는 말은 들었지만,<br>꼭 필요한지는 확인하지 못했다</h2>
+  <div class="tiles t2 grow">
+    <div class="tile l"><div class="tg">👂</div><b>들은 것</b><ul><li>수강생: 결석·지각이 수당·수료에 주는 영향을 계산기로 미리 확인 (가정)</li><li>현장운영진: "이거 있으면 한 번에 관리하기 편하겠다, 잘 만들었다"</li></ul></div>
+    <div class="tile l"><div class="tg">❓</div><b>확인하지 못한 것</b><ul><li>이게 없으면 큰 문제가 되는지 → 션 엘리스 테스트를 하지 못함</li><li>주요 유저인 운영매니저의 사용성 인터뷰와 현업 생태계 인터뷰를 하지 않음</li></ul></div>
+  </div>
+</div></section>
+<details><summary>발표 대본</summary><ol>
+<li>결과를 그대로 말씀드리겠습니다. 수강생은 계산기로 결석이나 지각이 수당과 수료에 어떤 영향을 주는지 미리 확인할 수 있게 됐습니다.</li>
+<li>현장운영진에게는 "이거 있으면 한 번에 관리하기 편하겠다, 잘 만들었다"는 말을 들었습니다.</li>
+<li>하지만 이 서비스가 없으면 정말 큰 문제가 되는지는 확인하지 못했습니다. 없어지면 얼마나 아쉬운지를 묻는 션 엘리스 테스트를 진행하지 못했기 때문입니다.</li>
+<li>그리고 실제로 근무할 때 주요 유저가 되는 운영매니저의 사용성 인터뷰와 현업 생태계 인터뷰를 하지 않았습니다.</li>
+</ol></details>
+</div>
+
+<!-- 내가 한 일 -->
+<div class="page" data-i="10">
+<section class="slide" data-n="11"><div class="in">
+  <p class="min">내가 한 일</p>
+  <h2>현장과 판단은 내가,<br>코드는 AI가 맡았다</h2>
+  <div class="vs grow">
+    <div class="vh me2">🙋 나 (혼자)</div><div></div><div class="vh ai2">🤖 AI 도구 (Claude)</div>
+    <div class="vm">직접 인터뷰 2번</div><div class="vk">인터뷰</div><div class="va">피드백 정리</div>
+    <div class="vm">무엇을 만들고 되돌릴지</div><div class="vk">기획</div><div class="va">화면으로 구현</div>
+    <div class="vm">실제 출석부로 테스트</div><div class="vk">테스트</div><div class="va">합계 대조</div>
+    <div class="vm">배포 승인</div><div class="vk">코드·배포</div><div class="va">코드 · 배포 · 서버</div>
+    <div class="vm">고칠 순서 결정</div><div class="vk">분석</div><div class="va">숫자 읽기 · 초안</div>
+  </div>
+  <p class="foot">AI 점검 의견보다 방문 기록과 출석부 대조를 먼저 믿음 · 보내기 버튼은 끝까지 사람 손에</p>
+</div></section>
+<details><summary>발표 대본</summary><ol>
+<li>이 프로젝트는 혼자 했습니다. 현장 인터뷰 두 번, 실제 출석부로 한 테스트, 무엇을 만들고 무엇을 되돌릴지는 제가 직접 정했습니다.</li>
+<li>코드는 AI가 금방 바꿔 줬습니다. 그런데 무엇을 되돌릴지는 아무도 대신 정해 주지 않았습니다. 강사로 들어오면 메뉴 순서가 바뀌던 화면을, 운영진 말을 듣고 제가 되돌렸습니다.</li>
+<li>AI에게 화면 점검을 맡기면 그럴듯한 고칠 점 목록이 금방 나옵니다. 하지만 그건 "그럴 것 같다"였고, 방문 기록은 "실제로 그랬다"였습니다. 저는 실제로 그랬던 쪽부터 고쳤습니다.</li>
+<li>AI는 안내 문자를 점검하고 고친 글까지 써 주지만, 지금 보내도 되는지는 모릅니다. 그래서 보내기 버튼은 끝까지 사람 손에 남겨 뒀습니다.</li>
+</ol></details>
+</div>
+
+<!-- 내가 한 결정 -->
+<div class="page" data-i="11">
+<section class="slide" data-n="12"><div class="in">
+  <p class="min">내가 한 일 · 결정</p>
+  <h2>그래서 갈림길마다 추측보다<br>확인된 쪽을 골랐다</h2>
+  <div class="forks grow">
+    <div class="fk"><em>보여 줄 핵심</em><s>"한 화면 통합" 주장</s><i>→</i><b>계산기 시연</b><span>반응이 확인된 것 · 11/30</span></div>
+    <div class="fk"><em>화면 구조</em><s>역할마다 다른 메뉴</s><i>→</i><b>순서 통일 + 즐겨찾기</b><span>서로 설명하기 쉬움 · 12/1</span></div>
+    <div class="fk"><em>검증 방법</em><s>AI 점검 의견</s><i>→</i><b>방문 기록 + 출석부 대조</b><span>추측보다 실제 행동 · 11/27, 12/1</span></div>
+  </div>
+</div></section>
+<details><summary>발표 대본</summary><ol>
+<li>"이 사람이 한 일인가"에 대한 답으로, 제가 내린 결정 세 가지를 말씀드리겠습니다.</li>
+<li>첫째, 하고 싶은 말은 "한 화면 통합"이지만, 시연은 반응이 확인된 계산기로 했습니다.</li>
+<li>둘째, 강사로 들어오면 메뉴 순서가 바뀌던 것을 없애고, 대신 각자 편집하는 즐겨찾기를 두었습니다. 2차 피드백을 듣고 두 방법을 견줘 정했습니다.</li>
+<li>셋째, AI에게 화면 점검을 맡기니 그럴듯한 고칠 점 목록이 금방 나왔습니다. 하지만 그건 "그럴 것 같다"였고, 방문 기록은 "실제로 그랬다"였습니다. 저는 실제로 그랬던 쪽부터 고쳤습니다.</li>
+</ol></details>
+</div>
+
+<!-- 어디서 무너졌나 -->
+<div class="page" data-i="12">
+<section class="slide" data-n="13"><div class="in">
+  <p class="min">어디서 무너졌나</p>
+  <h2>눈앞의 일만 급하게 하다가<br>주요 유저를 놓쳤다</h2>
+  <div class="tiles t2 grow">
+    <div class="tile l"><div class="tg">👀</div><b>눈앞에 있던 것</b><ul><li>수업</li><li>수강생</li><li>현장운영진</li></ul></div>
+    <div class="tile l"><div class="tg">🕳</div><b>놓친 것</b><ul><li>주요 유저인 운영매니저의 사용성 인터뷰</li><li>현업 생태계 인터뷰</li></ul></div>
+  </div>
+</div></section>
+<details><summary>발표 대본</summary><ol>
+<li>어디서 무너졌는지 돌아보면, 당장 눈앞에 있는 것만 실행하기에 급급했습니다. 수업, 수강생, 현장운영진이었습니다.</li>
+<li>그러다 보니 주요 유저인 운영매니저의 사용성 인터뷰와 현업 생태계 인터뷰를 하지 않았습니다.</li>
+</ol></details>
+</div>
+
+<!-- 배운 것 -->
+<div class="page" data-i="13">
+<section class="slide" data-n="14"><div class="in">
+  <p class="min">배운 것</p>
+  <h2>기능을 늘리는 것보다<br>"없으면 큰일 나는 것"을 찾는 게 먼저다</h2>
+  <div class="ba2 grow">
+    <div class="bx"><span class="bl2">전</span><p>기획은 간단히, 만들 생각부터</p><p class="small">고도화 중심으로 기능만 계속 늘림</p></div>
+    <div class="bar2" aria-hidden="true">→</div>
+    <div class="bx on"><span class="bl2">후</span><p>기획과 현장이 중심</p><p class="small">유저가 반드시 필요로 하는 것을 만든다</p></div>
+  </div>
+  <p class="sum">"없으면 이거 큰일 난다" 싶은 것을 만들어야 한다.</p>
+</div></section>
+<details><summary>발표 대본</summary><ol>
+<li>처음에는 기획은 간단히 하고 만들 생각만 했습니다. 그래서 고도화 중심으로 기능만 계속 늘렸습니다.</li>
+<li>하지만 결국 중심은 기획과 현장이었습니다.</li>
+<li>핵심은 유저가 반드시 필요로 하는 것을 만드는 것입니다. "없으면 이거 큰일 난다" 싶은 것이어야 합니다.</li>
+</ol></details>
+</div>
+
+<!-- 발전 방향 -->
+<div class="page" data-i="14">
+<section class="slide" data-n="15"><div class="in">
+  <p class="min">앞으로의 발전 방향</p>
+  <h2>다음은 먼저 묻고, 재고,<br>검증된 것만 넓힌다</h2>
+  <div class="tiles grow">
+    <div class="tile l"><div class="tg">1</div><b>먼저 묻는다</b><ul><li>운영매니저 사용성 인터뷰</li><li>션 엘리스 테스트로 "없으면 아쉬운가" 확인</li></ul></div>
+    <div class="tile l"><div class="tg">2</div><b>재고 잇는다</b><ul><li>줄어든 시간을 전과 후로 재기</li><li>조퇴·외출 전달 누락 막기</li><li>카톡·전화 실제 연결</li></ul></div>
+    <div class="tile l"><div class="tg">3</div><b>넓힌다</b><ul><li>검증된 기능만 남기기</li><li>현업자 인터뷰로 방향을 잡아 로컬 프로젝트로</li></ul></div>
+  </div>
+  <p class="foot">일정은 아직 정하지 않음</p>
+</div></section>
+<details><summary>발표 대본</summary><ol>
+<li>앞으로의 방향은 세 단계입니다.</li>
+<li>첫째, 먼저 묻겠습니다. 이번에 놓친 운영매니저 사용성 인터뷰를 하고, 션 엘리스 테스트로 이 서비스가 없으면 정말 아쉬운지부터 확인하겠습니다.</li>
+<li>둘째, 재고 잇겠습니다. 줄어든 시간을 전과 후로 재고, 조퇴와 외출 전달이 누락되는 곳을 막고, 지금은 시뮬레이션인 카톡과 전화를 실제로 연결하겠습니다.</li>
+<li>셋째, 검증된 기능만 남겨서 넓히겠습니다. 현업자 인터뷰로 방향을 먼저 잡고 로컬 프로젝트로 이어 가겠습니다.</li>
+</ol></details>
+</div>
+
+<!-- 마지막 장 -->
+<div class="page" data-i="15">
+<section class="slide dk" data-n="16"><div class="in">
+  <p class="min">마지막 장</p>
+  <h2>배운 방법에 현업자 인터뷰를 더해<br>로컬 프로젝트로 이어 간다</h2>
+  <div class="split grow">
+    <div>
+      <div class="chips nx"><span>고객여정지도</span><span>퍼소나 분석</span><span>매니페스트로 기획</span><span>KPI 분석</span><span class="on">+ 현업자 인터뷰로 방향 잡기</span></div>
+    </div>
+    <div class="card"><p class="rl">다음</p><div class="big">로컬 프로젝트</div><p class="bl">배운 것과 현업자 인터뷰로 방향을 잡고 진행</p></div>
+  </div>
+  <p class="vision">비전 · 반복되는 확인과 안내는 화면이 맡고, 운영자는 수강생과 이야기하는 데 시간을 쓴다</p>
+  <p class="foot">K-뉴딜 아카데미 · AX Native Bootcamp 1기(대전)</p>
+</div></section>
+<details><summary>발표 대본</summary><ol>
+<li>제가 그리는 모습은 하나입니다. 반복되는 확인과 안내는 화면이 맡고, 운영자는 수강생과 이야기하는 데 시간을 쓰는 것입니다.</li>
+<li>그동안 고객여정지도, 퍼소나 분석, 매니페스트로 하는 기획, KPI 분석을 배웠습니다.</li>
+<li>여기에 현업자 인터뷰를 더해 방향을 먼저 잡고, 앞으로 로컬 프로젝트를 진행하겠습니다. 감사합니다.</li>
+</ol></details>
+</div>
+
+</div>
+
+<script>
+{
+  const pages = Array.from(document.querySelectorAll('.page'));
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  const countEl = document.getElementById('count');
+  let cur = 0;
+  const show = (n) => {
+    cur = Math.max(0, Math.min(pages.length - 1, n));
+    pages.forEach((p, i) => p.classList.toggle('on', i === cur));
+    countEl.textContent = (cur + 1) + ' / ' + pages.length;
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === pages.length - 1;
+    try { history.replaceState(null, '', '#s' + (cur + 1)); } catch (e) {}
+  };
+  prevBtn.addEventListener('click', () => show(cur - 1));
+  nextBtn.addEventListener('click', () => show(cur + 1));
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('summary')) { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); show(cur + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(cur - 1); }
+  });
+  const fromHash = () => { const m = /^#s(\d+)$/.exec(location.hash); show(m ? parseInt(m[1], 10) - 1 : 0); };
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+}
+</script>
+
+</html>
